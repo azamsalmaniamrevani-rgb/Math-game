@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی،ریاضی - پایه چهارم ابتدایی</title>
+    <!-- بارگذاری فونت فارسی خوانا و زیبای وزیرمتن -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- بارگذاری Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'Tahoma', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تنظیمات پایه و انیمیشن‌های شاد کودکانه */
+        body {
+            font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* اشکال شناور ریاضی در پس‌زمینه */
+        .floating-shape {
+            position: fixed;
+            z-index: 0;
+            opacity: 0.16;
+            pointer-events: none;
+            animation: floatAnim 8s ease-in-out infinite;
+            font-weight: 900;
+        }
+
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-22px) rotate(10deg); }
+        }
+
+        /* افکت سه‌بعدی دکمه‌های بزرگ و قابل تفکیک */
+        .btn-3d {
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.16);
+        }
+        .btn-3d:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 rgba(0, 0, 0, 0.16);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+        }
+
+        /* دکمه شروع بازی با انیمیشن تپش ملایم */
+        .start-btn-shadow {
+            box-shadow: 0 8px 0 #15803d, 0 15px 25px rgba(22, 163, 74, 0.35);
+            animation: gentlePulse 2.2s infinite;
+        }
+        .start-btn-shadow:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 0 #15803d, 0 20px 30px rgba(22, 163, 74, 0.45);
+        }
+        .start-btn-shadow:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #15803d;
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        /* انیمیشن پاسخ صحیح */
+        @keyframes popSuccess {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.05); }
+            70% { transform: scale(0.98); }
+            100% { transform: scale(1); }
+        }
+        .animate-correct {
+            animation: popSuccess 0.5s ease-out forwards;
+            background: linear-gradient(135deg, #22c55e, #16a34a) !important;
+            color: #ffffff !important;
+            border-color: #14532d !important;
+            box-shadow: 0 6px 0 #14532d, 0 10px 20px rgba(34, 197, 94, 0.4) !important;
+        }
+
+        /* انیمیشن لرزش برای پاسخ اشتباه */
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+        .animate-wrong {
+            animation: shakeError 0.45s ease-in-out forwards;
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            color: #ffffff !important;
+            border-color: #7f1d1d !important;
+            box-shadow: 0 6px 0 #7f1d1d, 0 10px 20px rgba(239, 68, 68, 0.35) !important;
+        }
+
+        /* انیمیشن ورود نرم کارت‌ها */
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .screen-enter {
+            animation: slideUpFade 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* ذرات شادی (کاغذ رنگی) */
+        .confetti-piece {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            top: -20px;
+            z-index: 50;
+            pointer-events: none;
+            border-radius: 3px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 text-slate-800">
+
+    <!-- نمادهای تزئینی ریاضی در پس‌زمینه -->
+    <div class="floating-shape text-6xl sm:text-8xl text-sky-500 top-8 right-8" style="animation-delay: 0s;">+</div>
+    <div class="floating-shape text-6xl sm:text-8xl text-amber-500 bottom-10 right-12" style="animation-delay: 1.5s;">×</div>
+    <div class="floating-shape text-6xl sm:text-8xl text-pink-500 top-14 left-10" style="animation-delay: 2.5s;">÷</div>
+    <div class="floating-shape text-6xl sm:text-8xl text-emerald-500 bottom-12 left-14" style="animation-delay: 3.5s;">=</div>
+    <div class="floating-shape text-5xl sm:text-7xl text-purple-500 top-1/2 right-4" style="animation-delay: 4.2s;">۱۲۳</div>
+
+    <!-- کانتینر اصلی بازی -->
+    <main class="relative z-10 w-full max-w-2xl">
+        
+        <!-- دکمه کنترل صدا در گوشه بالا -->
+        <div class="flex justify-end mb-3">
+            <button id="sound-toggle-btn" onclick="toggleSound()" aria-label="تغییر وضعیت صدا"
+                class="bg-white/90 hover:bg-white text-slate-700 font-bold py-2 px-4 rounded-2xl shadow-md border-2 border-sky-200 flex items-center gap-2 transition active:scale-95 text-sm sm:text-base">
+                <span id="sound-icon" class="text-xl">🔊</span>
+                <span id="sound-text">صدا روشن</span>
+            </button>
+        </div>
+
+        <!-- ==================== صفحه اول: صفحه آغازین ==================== -->
+        <section id="start-screen" class="screen-enter bg-white/95 backdrop-blur-md rounded-3xl p-7 sm:p-12 shadow-2xl border-4 border-sky-300 text-center">
+            <!-- آیکون گرافیکی شاد -->
+            <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-6 bg-gradient-to-tr from-amber-300 via-yellow-300 to-orange-300 rounded-full flex items-center justify-center shadow-lg border-4 border-white transform -rotate-3">
+                <svg class="w-16 h-16 sm:w-20 sm:h-20 text-orange-600" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="8" width="44" height="48" rx="8" fill="#FFFBEB" stroke="currentColor" stroke-width="4"/>
+                    <rect x="18" y="15" width="28" height="10" rx="3" fill="#FDE68A" stroke="currentColor" stroke-width="3"/>
+                    <circle cx="22" cy="34" r="3" fill="currentColor"/>
+                    <circle cx="32" cy="34" r="3" fill="currentColor"/>
+                    <circle cx="42" cy="34" r="3" fill="currentColor"/>
+                    <circle cx="22" cy="44" r="3" fill="currentColor"/>
+                    <circle cx="32" cy="44" r="3" fill="currentColor"/>
+                    <rect x="39" y="41" width="6" height="6" rx="1.5" fill="#16A34A"/>
+                </svg>
+            </div>
+
+            <!-- عنوان اصلی طبق درخواست -->
+            <h1 class="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 mb-4 py-2">
+                بازی،ریاضی
+            </h1>
+
+            <p class="text-lg sm:text-xl text-slate-600 font-semibold mb-3">
+                ویژه دانش‌آموزان باهوش پایه چهارم ابتدایی 🎒✨
+            </p>
+
+            <!-- کارت راهنمای کوتاه -->
+            <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-8 inline-block w-full max-w-md">
+                <div class="flex justify-around items-center text-sky-900 font-bold text-sm sm:text-base">
+                    <span class="flex items-center gap-1.5">📝 ۵ سؤال جذاب</span>
+                    <span class="text-sky-300">|</span>
+                    <span class="flex items-center gap-1.5">⭐ ۲۵ امتیاز کامل</span>
+                </div>
+            </div>
+
+            <!-- دکمه بزرگ و جذاب شروع بازی -->
+            <div>
+                <button id="start-btn" onclick="startGame()"
+                    class="start-btn-shadow w-full sm:w-auto min-w-[260px] bg-gradient-to-b from-green-400 to-green-600 text-white text-2xl sm:text-3xl font-black py-5 px-10 rounded-3xl border-4 border-green-300 cursor-pointer flex items-center justify-center gap-3 mx-auto">
+                    <span>شروع بازی</span>
+                    <span class="text-3xl">🚀</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== صفحه دوم: صفحه سوالات بازی ==================== -->
+        <section id="quiz-screen" class="hidden bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-10 shadow-2xl border-4 border-indigo-300">
+            
+            <!-- نوار وضعیت بالا (شماره سوال و امتیاز لحظه‌ای) -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b-2 border-slate-100">
+                <div class="bg-indigo-100 text-indigo-800 font-extrabold px-4 py-2 rounded-2xl text-base sm:text-lg flex items-center gap-2 border-2 border-indigo-200">
+                    <span>🎯</span>
+                    <span id="question-counter">سؤال ۱ از ۵</span>
+                </div>
+
+                <div class="bg-amber-100 text-amber-800 font-extrabold px-4 py-2 rounded-2xl text-base sm:text-lg flex items-center gap-2 border-2 border-amber-300">
+                    <span>⭐</span>
+                    <span>امتیاز: <span id="live-score" class="text-xl font-black text-amber-600">۰</span> از ۲۵</span>
+                </div>
+            </div>
+
+            <!-- نوار پیشرفت -->
+            <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden mb-7 p-0.5 border border-slate-300">
+                <div id="progress-bar" class="bg-gradient-to-l from-green-400 to-sky-500 h-full rounded-full transition-all duration-500" style="width: 20%;"></div>
+            </div>
+
+            <!-- باکس صورت سوال -->
+            <div id="question-card" class="bg-gradient-to-br from-sky-50 to-indigo-50 border-3 border-sky-200 rounded-3xl p-6 sm:p-8 mb-7 text-center shadow-inner">
+                <span class="inline-block bg-sky-500 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-full mb-3">
+                    با دقت بخوان و انتخاب کن 👇
+                </span>
+                <h2 id="question-text" class="text-2xl sm:text-3xl font-black text-slate-800 leading-relaxed">
+                    <!-- متن سوال اینجا قرار می‌گیرد -->
+                </h2>
+            </div>
+
+            <!-- کانتینر گزینه‌ها (دکمه‌های بزرگ و قابل تفکیک) -->
+            <div id="options-container" class="grid grid-cols-1 gap-4 mb-6">
+                <!-- دکمه‌های گزینه به صورت پویا ساخته می‌شوند -->
+            </div>
+
+            <!-- پیام بازخورد فوری پس از انتخاب گزینه -->
+            <div id="feedback-banner" class="hidden rounded-2xl p-4 mb-6 text-center font-extrabold text-lg sm:text-xl transition-all">
+                <!-- پیام تشویقی یا راهنمایی اینجا نمایش داده می‌شود -->
+            </div>
+
+            <!-- دکمه سوال بعدی (فقط پس از پاسخ دادن ظاهر می‌شود) -->
+            <div id="next-btn-wrapper" class="hidden text-center pt-2">
+                <button id="next-btn" onclick="nextQuestion()"
+                    class="btn-3d w-full sm:w-auto min-w-[240px] bg-gradient-to-b from-amber-400 to-orange-500 text-white text-xl sm:text-2xl font-black py-4 px-8 rounded-2xl border-3 border-amber-300 cursor-pointer inline-flex items-center justify-center gap-3">
+                    <span id="next-btn-text">سؤال بعدی</span>
+                    <span class="text-2xl">⬅️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== صفحه سوم: صفحه پایانی و نتیجه ==================== -->
+        <section id="end-screen" class="hidden bg-white/95 backdrop-blur-md rounded-3xl p-7 sm:p-12 shadow-2xl border-4 border-amber-300 text-center">
+            
+            <!-- مدال / جام قهرمانی -->
+            <div id="trophy-badge" class="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-5 bg-gradient-to-tr from-yellow-300 via-amber-400 to-orange-400 rounded-full flex items-center justify-center shadow-xl border-4 border-white text-6xl sm:text-7xl">
+                🏆
+            </div>
+
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-800 mb-3">
+                پایان بازی!
+            </h2>
+
+            <!-- نمایش مجموع امتیاز از ۲۵ -->
+            <div class="bg-gradient-to-r from-indigo-50 via-purple-50 to-pink-50 border-3 border-indigo-200 rounded-3xl p-6 my-6 shadow-inner">
+                <p class="text-slate-600 font-bold text-lg mb-2">مجموع امتیاز شما:</p>
+                <div class="text-4xl sm:text-6xl font-black text-indigo-600 flex items-center justify-center gap-2">
+                    <span id="final-score">۲۵</span>
+                    <span class="text-2xl sm:text-3xl text-slate-500 font-extrabold">از ۲۵</span>
+                </div>
+                <!-- نمایش ستاره‌ها -->
+                <div id="stars-row" class="flex justify-center gap-2 mt-4 text-3xl sm:text-4xl">
+                    ⭐⭐⭐⭐⭐
+                </div>
+            </div>
+
+            <!-- پیام تشویقی متناسب با امتیاز -->
+            <div id="encouragement-box" class="bg-emerald-50 border-2 border-emerald-300 text-emerald-900 rounded-2xl p-5 mb-8">
+                <p id="encouragement-text" class="text-xl sm:text-2xl font-black leading-relaxed">
+                    آفرین! تو یک ریاضی‌دان کوچولوی باهوش هستی! 🌟
+                </p>
+            </div>
+
+            <!-- دکمه شروع مجدد بازی بدون بارگذاری مجدد صفحه -->
+            <button onclick="restartGame()"
+                class="btn-3d w-full sm:w-auto min-w-[250px] bg-gradient-to-b from-sky-400 to-blue-600 text-white text-xl sm:text-2xl font-black py-4 px-8 rounded-3xl border-4 border-sky-300 cursor-pointer inline-flex items-center justify-center gap-3">
+                <span>بازی دوباره</span>
+                <span class="text-2xl">🔄</span>
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * داده‌های دقیق سوالات بازی بدون هیچ‌گونه تغییر در متن، گزینه‌ها یا پاسخ صحیح
+         * شاخص پاسخ صحیح (correctIndex) به صورت ۰-مبنا ذخیره شده است:
+         * سوال ۱: گزینه دوم (شاخص 1) -> ۴۰
+         * سوال ۲: گزینه سوم (شاخص 2) -> ۸۰۰
+         * سوال ۳: گزینه اول (شاخص 0) -> ۶۰۰
+         * سوال ۴: گزینه دوم (شاخص 1) -> ۴۰۰۰
+         * سوال ۵: گزینه سوم (شاخص 2) -> ۸۴۹۰ (گزینه سوم)
+         */
+        const questionsData = [
+            {
+                question: "تقریب عدد ۳۶ کدام است",
+                options: ["۳۰", "۴۰", "۵۰"],
+                correctIndex: 1
+            },
+            {
+                question: "حاصل ضرب ۴۰۰×۲ چند می شود",
+                options: ["۸۰", "۸", "۸۰۰"],
+                correctIndex: 2
+            },
+            {
+                question: "تقریب صدگان عدد ۶۳۸ کدام است",
+                options: ["۶۰۰", "۶۵۰", "۷۰۰"],
+                correctIndex: 0
+            },
+            {
+                question: "تقریب هزارگان ۳۸۲۱ کدام است",
+                options: ["۳۸۰۰", "۴۰۰۰", "۳۰۰۰"],
+                correctIndex: 1
+            },
+            {
+                question: "تقریب دهگان ۸۴۹۳ کدام است",
+                options: ["۸۴۰۰", "۸۵۹۰", "۸۴۹۰"],
+                correctIndex: 2
+            }
+        ];
+
+        // متغیرهای وضعیت بازی
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // تبدیل اعداد انگلیسی به فارسی برای نمایش در شمارنده‌ها
+        function toPersianDigits(num) {
+            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return num.toString().replace(/\d/g, d => persianDigits[d]);
+        }
+
+        // سیستم تولید افکت‌های صوتی شاد بدون نیاز به فایل خارجی (Web Audio API)
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'correct') {
+                    // ملودی شاد دو نتی برای پاسخ صحیح
+                    const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+                        gain.gain.setValueAtTime(0.18, now + idx * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.09);
+                        osc.stop(now + idx * 0.09 + 0.25);
+                    });
+                } else if (type === 'wrong') {
+                    // صدای ملایم برای پاسخ اشتباه
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(175, now + 0.28);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'win') {
+                    // ملودی جشن پایان بازی
+                    const winNotes = [523.25, 659.25, 783.99, 1046.50];
+                    winNotes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        gain.gain.setValueAtTime(0.2, now + idx * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.12);
+                        osc.stop(now + idx * 0.12 + 0.35);
+                    });
+                }
+            } catch (e) {
+                // در صورت محدودیت مرورگر در پخش صدا، بازی بدون مشکل ادامه می‌یابد
+            }
+        }
+
+        // روشن و خاموش کردن صدا
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const text = document.getElementById('sound-text');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                text.textContent = 'صدا روشن';
+                playSound('click');
+            } else {
+                icon.textContent = '🔇';
+                text.textContent = 'صدا بی‌صدا';
+            }
+        }
+
+        // شروع بازی و رفتن به سوال اول
+        function startGame() {
+            playSound('click');
+            currentQuestionIndex = 0;
+            score = 0;
+            isAnswered = false;
+
+            document.getElementById('live-score').textContent = toPersianDigits(0);
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+
+            const quizScreen = document.getElementById('quiz-screen');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.remove('screen-enter');
+            void quizScreen.offsetWidth; // بازنشانی انیمیشن
+            quizScreen.classList.add('screen-enter');
+
+            renderQuestion();
+        }
+
+        // نمایش سوال فعلی و گزینه‌های آن
+        function renderQuestion() {
+            isAnswered = false;
+            const currentQ = questionsData[currentQuestionIndex];
+            const totalQ = questionsData.length;
+
+            // به‌روزرسانی شمارنده سوال و نوار پیشرفت
+            document.getElementById('question-counter').textContent =
+                `سؤال ${toPersianDigits(currentQuestionIndex + 1)} از ${toPersianDigits(totalQ)}`;
+            
+            const progressPercent = ((currentQuestionIndex + 1) / totalQ) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // نمایش متن سوال
+            const questionCard = document.getElementById('question-card');
+            questionCard.classList.remove('screen-enter');
+            void questionCard.offsetWidth;
+            questionCard.classList.add('screen-enter');
+            document.getElementById('question-text').textContent = currentQ.question;
+
+            // مخفی کردن بنر بازخورد و دکمه سوال بعدی
+            const feedbackBanner = document.getElementById('feedback-banner');
+            feedbackBanner.classList.add('hidden');
+            feedbackBanner.className = 'hidden rounded-2xl p-4 mb-6 text-center font-extrabold text-lg sm:text-xl transition-all';
+
+            document.getElementById('next-btn-wrapper').classList.add('hidden');
+
+            // ساخت دکمه‌های بزرگ و قابل تفکیک برای گزینه‌ها
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const optionBadges = ['۱', '۲', '۳'];
+            const badgeColors = [
+                'bg-sky-100 text-sky-700 border-sky-300',
+                'bg-purple-100 text-purple-700 border-purple-300',
+                'bg-amber-100 text-amber-700 border-amber-300'
+            ];
+
+            currentQ.options.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `option-btn-${index}`;
+                btn.className = `btn-3d w-full bg-white hover:bg-sky-50 text-slate-800 border-3 border-slate-200 rounded-2xl p-4 sm:p-5 flex items-center justify-between text-right cursor-pointer transition-all`;
+                
+                btn.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="option-badge w-11 h-11 sm:w-12 sm:h-12 rounded-xl border-2 ${badgeColors[index]} flex items-center justify-center font-black text-xl sm:text-2xl shrink-0">
+                            ${optionBadges[index]}
+                        </span>
+                        <span class="text-2xl sm:text-3xl font-black tracking-wide">${optionText}</span>
+                    </div>
+                    <span class="status-icon text-2xl sm:text-3xl"></span>
+                `;
+
+                btn.onclick = () => handleOptionSelect(index);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // بررسی پاسخ انتخاب شده توسط دانش‌آموز (فقط یک بار قابل پاسخ‌گویی است)
+        function handleOptionSelect(selectedIndex) {
+            // جلوگیری از پاسخ مجدد یا دریافت چندباره امتیاز
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentQ = questionsData[currentQuestionIndex];
+            const correctIndex = currentQ.correctIndex;
+            const allButtons = document.querySelectorAll('#options-container button');
+
+            // غیرفعال کردن تمام دکمه‌ها پس از اولین انتخاب
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-sky-50', 'cursor-pointer');
+                btn.classList.add('cursor-default');
+            });
+
+            const selectedBtn = document.getElementById(`option-btn-${selectedIndex}`);
+            const correctBtn = document.getElementById(`option-btn-${correctIndex}`);
+            const feedbackBanner = document.getElementById('feedback-banner');
+
+            if (selectedIndex === correctIndex) {
+                // پاسخ صحیح: سبز شدن گزینه، انیمیشن، صدای تشویق و افزودن ۵ امتیاز
+                score += 5;
+                document.getElementById('live-score').textContent = toPersianDigits(score);
+
+                selectedBtn.classList.add('animate-correct');
+                selectedBtn.querySelector('.option-badge').className = 'option-badge w-11 h-11 sm:w-12 sm:h-12 rounded-xl border-2 border-white/40 bg-white/20 text-white flex items-center justify-center font-black text-xl sm:text-2xl shrink-0';
+                selectedBtn.querySelector('.status-icon').textContent = '✅';
+
+                feedbackBanner.textContent = 'آفرین! پاسخ کاملاً درست است (+۵ امتیاز) 🌟';
+                feedbackBanner.classList.remove('hidden');
+                feedbackBanner.classList.add('bg-green-100', 'text-green-800', 'border-2', 'border-green-300', 'screen-enter');
+
+                playSound('correct');
+            } else {
+                // پاسخ اشتباه: قرمز شدن گزینه انتخابی + سبز شدن گزینه صحیح (۰ امتیاز)
+                selectedBtn.classList.add('animate-wrong');
+                selectedBtn.querySelector('.option-badge').className = 'option-badge w-11 h-11 sm:w-12 sm:h-12 rounded-xl border-2 border-white/40 bg-white/20 text-white flex items-center justify-center font-black text-xl sm:text-2xl shrink-0';
+                selectedBtn.querySelector('.status-icon').textContent = '❌';
+
+                // مشخص کردن پاسخ صحیح با رنگ سبز
+                correctBtn.classList.add('animate-correct');
+                correctBtn.querySelector('.option-badge').className = 'option-badge w-11 h-11 sm:w-12 sm:h-12 rounded-xl border-2 border-white/40 bg-white/20 text-white flex items-center justify-center font-black text-xl sm:text-2xl shrink-0';
+                correctBtn.querySelector('.status-icon').textContent = '✅';
+
+                feedbackBanner.textContent = `اشکالی ندارد! پاسخ درست گزینه «${currentQ.options[correctIndex]}» است 💡`;
+                feedbackBanner.classList.remove('hidden');
+                feedbackBanner.classList.add('bg-rose-100', 'text-rose-800', 'border-2', 'border-rose-300', 'screen-enter');
+
+                playSound('wrong');
+            }
+
+            // نمایش دکمه سؤال بعدی (یا مشاهده نتیجه در سوال آخر)
+            const nextBtnWrapper = document.getElementById('next-btn-wrapper');
+            const nextBtnText = document.getElementById('next-btn-text');
+
+            if (currentQuestionIndex < questionsData.length - 1) {
+                nextBtnText.textContent = 'سؤال بعدی';
+            } else {
+                nextBtnText.textContent = 'مشاهده نتیجه بازی';
+            }
+
+            nextBtnWrapper.classList.remove('hidden');
+            nextBtnWrapper.classList.add('screen-enter');
+        }
+
+        // رفتن به سوال بعدی یا نمایش صفحه پایان بازی
+        function nextQuestion() {
+            playSound('click');
+            if (currentQuestionIndex < questionsData.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showEndScreen();
+            }
+        }
+
+        // نمایش صفحه پایانی و پیام تشویقی متناسب با امتیاز
+        function showEndScreen() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+
+            const endScreen = document.getElementById('end-screen');
+            endScreen.classList.remove('hidden');
+            endScreen.classList.remove('screen-enter');
+            void endScreen.offsetWidth;
+            endScreen.classList.add('screen-enter');
+
+            // نمایش امتیاز نهایی از ۲۵
+            document.getElementById('final-score').textContent = toPersianDigits(score);
+
+            const encouragementText = document.getElementById('encouragement-text');
+            const encouragementBox = document.getElementById('encouragement-box');
+            const trophyBadge = document.getElementById('trophy-badge');
+            const starsRow = document.getElementById('stars-row');
+
+            // محاسبه تعداد ستاره‌ها بر اساس امتیاز (هر ۵ امتیاز یک ستاره)
+            const earnedStars = score / 5;
+            let starsHTML = '';
+            for (let i = 0; i < 5; i++) {
+                starsHTML += i < earnedStars ? '⭐' : '☆';
+            }
+            starsRow.textContent = starsHTML;
+
+            // تعیین پیام تشویقی متناسب با امتیاز کسب شده
+            encouragementBox.className = 'rounded-2xl p-5 mb-8 border-2';
+            if (score === 25) {
+                trophyBadge.textContent = '🏆';
+                encouragementText.textContent = 'فوق‌العاده است! آفرین، تو یک ریاضی‌دان کوچولوی باهوش و قهرمان هستی! 🌟🎉';
+                encouragementBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                playSound('win');
+                launchConfetti();
+            } else if (score >= 15) {
+                trophyBadge.textContent = '🥇';
+                encouragementText.textContent = 'آفرین! تو یک ریاضی‌دان کوچولوی باهوش هستی! با کمی تمرین بیشتر به امتیاز کامل می‌رسی! 👏✨';
+                encouragementBox.classList.add('bg-sky-50', 'border-sky-300', 'text-sky-900');
+                playSound('win');
+                launchConfetti();
+            } else if (score >= 5) {
+                trophyBadge.textContent = '🎖️';
+                encouragementText.textContent = 'تلاش خوبی بود قهرمان کوچولو! با یک بار تمرین دوباره حتماً امتیاز عالی می‌گیری! 💪😊';
+                encouragementBox.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+                playSound('correct');
+            } else {
+                trophyBadge.textContent = '🌱';
+                encouragementText.textContent = 'نگران نباش ریاضی‌دان کوچولو! هر اشتباهی یک قدم برای یادگیری است. دوباره بازی کن! 🌈💖';
+                encouragementBox.classList.add('bg-purple-50', 'border-purple-300', 'text-purple-900');
+                playSound('click');
+            }
+        }
+
+        // شروع مجدد بازی بدون بارگذاری مجدد صفحه
+        function restartGame() {
+            // پاک‌سازی کاغذهای رنگی احتمالی باقی‌مانده
+            document.querySelectorAll('.confetti-piece').forEach(el => el.remove());
+            startGame();
+        }
+
+        // ایجاد انیمیشن کاغذ رنگی شاد در پایان بازی برای امتیازهای بالا
+        function launchConfetti() {
+            const colors = ['#f43f5e', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#ec4899'];
+            for (let i = 0; i < 45; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti-piece';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.animationDelay = (Math.random() * 0.6) + 's';
+                document.body.appendChild(confetti);
+
+                setTimeout(() => {
+                    confetti.remove();
+                }, 4500);
+            }
+        }
+    </script>
+</body>
+</html>
