@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5b5bd6">
+<title>مسابقه فارسی چهارم | درس‌های ۱ تا ۶</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+:root{--ink:#24304a;--purple:#6156d9;--green:#159b62;--red:#e34f61;--cream:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:linear-gradient(145deg,#e9f7ff,#f8edff 55%,#fff5df);padding:18px}
+.wrap{max-width:760px;margin:0 auto}
+header{text-align:center;padding:18px 12px 12px}
+.logo{font-size:44px;filter:drop-shadow(0 5px 3px #0001)}
+h1{font-size:clamp(23px,5vw,34px);margin:5px 0;color:#5147bd;font-weight:900}
+.sub{color:#66718a;font-weight:600}
+.panel{background:#ffffffed;border:2px solid #fff;border-radius:26px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 35px #45508018}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.pill{background:#f0efff;color:#5147bd;border-radius:999px;padding:8px 14px;font-weight:800}
+.score{background:#e8fff3;color:#087a4b}
+.track{height:12px;background:#ececf6;border-radius:20px;overflow:hidden;margin:12px 0 24px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#7b72ef,#39c98c);transition:width .3s}
+.qnum{font-size:14px;color:#7a6fd0;font-weight:800;margin-bottom:8px}
+.question{font-size:clamp(20px,4vw,25px);line-height:1.9;font-weight:900;margin:0 0 20px}
+.answers{display:grid;grid-template-columns:1fr;gap:12px}
+.answer{border:2px solid #e6e8f2;background:#fbfcff;border-radius:17px;padding:15px 16px;text-align:right;font:700 17px Vazirmatn,Tahoma,sans-serif;color:var(--ink);cursor:pointer;transition:.18s;display:flex;align-items:center;gap:12px}
+.answer .letter{width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center;background:#efefff;color:#5a50c8;font-size:14px}
+.answer:hover:not(:disabled){border-color:#9c95f2;transform:translateY(-1px)}
+.answer:disabled{cursor:default}
+.answer.correct{background:#e8fff3;border-color:#1aaa70;color:#087a4b}
+.answer.correct .letter{background:#1aaa70;color:white}
+.answer.wrong{background:#fff0f1;border-color:#e34f61;color:#b72f42}
+.answer.wrong .letter{background:#e34f61;color:white}
+.feedback{display:none;margin-top:18px;padding:14px 16px;border-radius:16px;font-weight:800;line-height:1.8}
+.feedback.good{display:block;background:#e8fff3;color:#087a4b}
+.feedback.bad{display:block;background:#fff0f1;color:#b72f42}
+.actions{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:13px 22px;font:800 16px Vazirmatn,Tahoma,sans-serif;cursor:pointer}
+.next{background:#5b55d6;color:white;display:none}
+.restart{background:#fff0f1;color:#c23d50}
+.start{background:#159b62;color:white;padding:15px 28px}
+.center{text-align:center}
+.intro p{line-height:2;font-weight:600;color:#59647c}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.rule{background:#f4f3ff;border-radius:15px;padding:12px 8px;font-weight:800;color:#554cc3}
+.rule b{display:block;font-size:22px}
+.result{display:none;text-align:center}
+.result .big{font-size:58px}
+.result h2{font-size:28px;color:#5147bd}
+.result p{font-size:18px;line-height:2;font-weight:700}
+.small{font-size:13px;color:#7b8498;margin-top:18px}
+@media(max-width:480px){body{padding:10px}.panel{border-radius:20px}.rules{grid-template-columns:1fr 1fr}.answer{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">📚🏆</div>
+  <h1>مسابقه‌ی فارسی پایه چهارم</h1>
+  <div class="sub">مرور درس‌های اول تا ششم</div>
+</header>
+<main class="panel">
+  <section id="intro" class="intro center">
+    <h2>آماده‌ای قهرمان؟ 🌟</h2>
+    <p>به ۱۰ پرسش فارسی پاسخ بده و دانسته‌هایت را محک بزن!</p>
+    <div class="rules">
+      <div class="rule"><b>۱۰</b> پرسش</div>
+      <div class="rule"><b>۱۰</b> امتیاز هر پرسش</div>
+      <div class="rule"><b>۱۰۰</b> امتیاز کامل</div>
+    </div>
+    <button class="btn start" id="startBtn">شروع مسابقه 🎮</button>
+    <div class="small">پس از هر پاسخ، نتیجه و امتیازت نمایش داده می‌شود.</div>
+  </section>
+
+  <section id="game" style="display:none">
+    <div class="topline">
+      <div class="pill" id="progressLabel">پرسش ۱ از ۱۰</div>
+      <div class="pill score" id="scoreLabel">امتیاز: ۰ از ۱۰۰</div>
+    </div>
+    <div class="track"><div class="fill" id="progressFill"></div></div>
+    <div class="qnum" id="qnum">پرسش ۱</div>
+    <h2 class="question" id="question"></h2>
+    <div class="answers" id="answers"></div>
+    <div id="feedback" class="feedback" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn restart" id="restartBtn">شروع دوباره ↻</button>
+      <button class="btn next" id="nextBtn">پرسش بعدی ←</button>
+    </div>
+  </section>
+
+  <section id="result" class="result">
+    <div class="big" id="resultEmoji">🏅</div>
+    <h2>آفرین به تلاش تو!</h2>
+    <p id="resultText"></p>
+    <button class="btn start" id="againBtn">دوباره بازی می‌کنم 🔁</button>
+    <div class="small">هر بار می‌توانی دوباره بازی کنی و رکوردت را بهتر کنی.</div>
+  </section>
+</main>
+</div>
+<script>
+const questions = [
+ {q:"کدام کلمه با کلمات دیگر تفاوت دارد؟",a:["قطار","سفر","هواپیما"],c:1,why:"قطار و هواپیما وسیلهٔ نقلیه هستند؛ سفر وسیلهٔ نقلیه نیست."},
+ {q:"شعر «خبر داغ» از کیست؟",a:["مولوی","قیصر امین‌پور","شکوه قاسم‌نیا"],c:2},
+ {q:"حکایت «قوی‌ترین حیوان جنگل» به کدام ضرب‌المثل مربوط است؟",a:["دست بالای دست بسیار است","مرغ همسایه غاز است","سحرخیز باش تا کامروا شوی"],c:0},
+ {q:"در جای خالی کدام کلمه را باید قرار داد؟<br>«نباید دیگران را .......... کوچک بشماریم.»",a:["خار","خوار","خاری"],c:1,why:"در این جمله «خوار شمردن» به معنی کوچک و بی‌ارزش شمردن است."},
+ {q:"عبارت را کامل کن: «روبَهِ پُرفریب، ..........»",a:["حیله‌گر","مکار","حیلت‌ساز"],c:2},
+ {q:"مفرد کلمهٔ «امواج» چیست؟",a:["امواج","موج","موج‌ها"],c:1},
+ {q:"به مجموعه‌ای از کلمات که پیامی را از گوینده به شنونده انتقال می‌دهند چه می‌گویند؟",a:["جمله","کلمه","حرف"],c:0},
+ {q:"به نوشته‌ای که مشخصات کتاب در آن می‌آید چه می‌گویند؟",a:["کارنامه","کتابنامه","روزنامه"],c:1},
+ {q:"گلچین گیلانی کدام شعر کتاب فارسی چهارم را سروده است؟",a:["روباه و زاغ","نیایش","باران"],c:2},
+ {q:"تیر آرش کمان‌گیر کجا فرود آمد؟",a:["داخل رود جیحون","تنهٔ درخت گردو","کوه دماوند"],c:1}
+];
+let index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function showQuestion(){
+ answered=false;
+ const item=questions[index];
+ $("progressLabel").textContent=`پرسش ${index+1} از ۱۰`;
+ $("scoreLabel").textContent=`امتیاز: ${score} از ۱۰۰`;
+ $("progressFill").style.width=`${index*10}%`;
+ $("qnum").textContent=`پرسش ${index+1}`;
+ $("question").innerHTML=item.q;
+ $("answers").innerHTML="";
+ $("feedback").className="feedback"; $("feedback").textContent="";
+ $("nextBtn").style.display="none";
+ item.a.forEach((answer,i)=>{
+   const b=document.createElement("button");
+   b.className="answer";
+   b.innerHTML=`<span class="letter">${["الف","ب","پ"][i]}</span><span>${answer}</span>`;
+   b.addEventListener("click",()=>choose(i));
+   $("answers").appendChild(b);
+ });
+}
+function choose(choice){
+ if(answered)return;
+ answered=true;
+ const item=questions[index],buttons=[...$("answers").children];
+ buttons.forEach((b,i)=>{
+   b.disabled=true;
+   if(i===item.c)b.classList.add("correct");
+   else if(i===choice)b.classList.add("wrong");
+ });
+ if(choice===item.c){
+   score+=10;
+   $("feedback").className="feedback good";
+   $("feedback").textContent="آفرین! پاسخ درست است. 🎉 ۱۰ امتیاز گرفتی.";
+ }else{
+   $("feedback").className="feedback bad";
+   $("feedback").textContent=`این بار درست نبود. پاسخ درست: ${item.a[item.c]}.`+(item.why?" "+item.why:"");
+ }
+ $("scoreLabel").textContent=`امتیاز: ${score} از ۱۰۰`;
+ $("nextBtn").textContent=index===9?"دیدن نتیجه 🏆":"پرسش بعدی ←";
+ $("nextBtn").style.display="inline-block";
+}
+function start(){
+ index=0;score=0;
+ $("intro").style.display="none";$("result").style.display="none";$("game").style.display="block";
+ showQuestion();
+}
+function next(){
+ if(!answered)return;
+ if(index<9){index++;showQuestion();}
+ else finish();
+}
+function finish(){
+ $("game").style.display="none";$("result").style.display="block";
+ $("progressFill").style.width="100%";
+ let msg=score===100?"فوق‌العاده بود! به همهٔ پرسش‌ها درست پاسخ دادی. 🌟":score>=70?"آفرین! نتیجه‌ات خیلی خوب است. با یک دور بازی دیگر می‌توانی بهتر هم بشوی.":score>=40?"تلاش خوبی کردی! درس‌ها را یک بار مرور کن و دوباره بازی کن.":"اشکالی ندارد! با تمرین و تکرار می‌توانی امتیازت را بیشتر کنی.";
+ $("resultText").textContent=`امتیاز تو ${score} از ۱۰۰ شد. ${msg}`;
+ $("resultEmoji").textContent=score===100?"🏆":score>=70?"🥇":score>=40?"🌼":"💪";
+}
+$("startBtn").addEventListener("click",start);
+$("restartBtn").addEventListener("click",start);
+$("againBtn").addEventListener("click",start);
+$("nextBtn").addEventListener("click",next);
+</script>
+</body>
+</html>
